@@ -17,13 +17,13 @@ A logistical colony sim where progress is driven by **supply chain mastery** and
 ## Core Loop
 
 ```
-┌─────────┐     ┌─────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+┌──────────┐     ┌─────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
 │ Extract  │────►│ Process │────►│ Research │────►│ Discover │────►│ Optimize │
 │          │     │         │     │          │     │          │     │          │
 │ Raw mats │     │ Paper,  │     │ Lab +    │     │ Spend KP │     │ Better   │
 │ from     │     │ Glass,  │     │ Scientist│     │ on tech  │     │ buildings│
 │ terrain  │     │ Bread   │     │ → KP     │     │ tree     │     │ & tools  │──┐
-└─────────┘     └─────────┘     └──────────┘     └──────────┘     └──────────┘  │
+└──────────┘     └─────────┘     └──────────┘     └──────────┘     └──────────┘  │
      ▲                                                                           │
      └───────────────────────────────────────────────────────────────────────────┘
 ```
