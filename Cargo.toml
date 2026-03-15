@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 bevy = { version = "0.18", features = ["dynamic_linking"] }
 bevy_ecs_tilemap = "0.18"
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [profile.dev]
 opt-level = 1
