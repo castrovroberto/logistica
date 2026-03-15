@@ -85,22 +85,28 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 1: Grid World & Tiles 🔲
+## Phase 1: Grid World & Tiles ✅
 
 **Goal:** Render a 64×64 isometric tilemap with terrain types. Camera pans with WASD/arrow keys.
 
-### Deliverables
-- `types.rs` — `Item`, `GridPos`, `JobId`, `TerrainType` enums
-- `tile.rs` — `Tile` component, `WalkabilityGrid` resource, `tile_move_cost()`
-- `map_and_terrain.rs` — Terrain patch generation from seed, starting zone clearing
-- Isometric tilemap rendering via `bevy_ecs_tilemap` (diamond projection)
-- Camera system: pan (WASD), zoom (scroll wheel)
-- Each terrain type has a distinct placeholder color
+**Status: Complete** — Verified 2026-03-14.
 
-### Verification
-- App renders a 64×64 isometric grid with visible terrain patches
-- Camera pans and zooms smoothly
-- Terrain distribution matches `map_and_terrain.md` rules (visual inspection)
+### Deliverables
+- [x] `types.rs` — `Item`, `GridPos`, `JobId`, `TerrainType` enums + `is_walkable()` + palette `color()`
+- [x] `tile.rs` — `Tile` component, `WalkabilityGrid` resource (with `set`/`is_walkable`), `tile_move_cost()`
+- [x] `map_and_terrain.rs` — Seed-based terrain generation (rivers, wetland, fertile, sandy, clay, rocky, forest) with starting zone clearing
+- [x] Isometric tilemap rendering via `bevy_ecs_tilemap` (diamond projection, 64×32 tile size)
+- [x] `camera.rs` — Camera pan (WASD/arrows) + zoom (scroll wheel) with clamped scale
+- [x] Each terrain type rendered with distinct placeholder color from Brass & Parchment palette
+- [x] `WalkabilityGrid` initialized from terrain (Water/Wetland → unwalkable)
+- [x] `white_pixel.png` texture asset for colored tile rendering
+
+### Verification Results
+- ✅ App renders 64×64 isometric diamond grid with visible terrain patches
+- ✅ Camera pans (WASD/arrows) and zooms (scroll wheel) smoothly
+- ✅ Terrain distribution matches `map_and_terrain.md` rules
+- ✅ Starting zone (10×10 center) is clear Grass
+- ⚠️ 3 dead code warnings (`Tile` fields, `is_walkable`, `tile_move_cost`) — expected, will resolve in Phase 2–4
 
 ---
 
@@ -222,8 +228,8 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 ## Phase Dependencies
 
 ```
-Phase 0 ✅ ──► Phase 1 ──► Phase 2 ──┬──► Phase 3 ──┬──► Phase 5 ──► Phase 6
-                                     └──► Phase 4 ──┘
+Phase 0 ✅ ──► Phase 1 ✅ ──► Phase 2 ──┬──► Phase 3 ──┬──► Phase 5 ──► Phase 6
+                                         └──► Phase 4 ──┘
 ```
 
 Phases 3 and 4 can be developed in parallel since production and carrier systems have independent data flows. They converge in Phase 5, which requires both.
