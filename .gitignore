@@ -25,3 +25,8 @@ assets/cache/
 *.perf
 perf.data
 flamegraph.svg
+
+
+# Added by cargo
+
+/target

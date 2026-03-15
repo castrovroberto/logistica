@@ -57,29 +57,35 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 0: Project Bootstrap
+## Phase 0: Project Bootstrap ✅
 
 **Goal:** Empty Bevy app compiles and shows a window.
 
+**Status: Complete** — Verified 2026-03-14.
+
 ### Deliverables
-- `cargo init` with workspace layout
-- `Cargo.toml` with Bevy 0.15+, `bevy_ecs_tilemap`
-- Empty `main.rs` with `App::new()`, default plugins, window config
-- Dev workflow: `cargo run` shows a blank window with the parchment background color
+- [x] `cargo init` with workspace layout
+- [x] `Cargo.toml` with Bevy 0.18 + `bevy_ecs_tilemap` 0.18
+- [x] `main.rs` with `App::new()`, `DefaultPlugins`, `WindowPlugin` (1280×720, title "Logistica")
+- [x] `ClearColor` set to `#F5E6C8` (parchment)
+- [x] `Camera2d` spawned in startup system
+- [x] Dev profile optimized (`opt-level = 1` crate, `opt-level = 3` deps)
+- [x] `.gitignore` covers `/target/`, editor files, macOS, profiling
 
 ### Key Crates
-| Crate | Purpose |
-|:------|:--------|
-| `bevy` | Engine |
-| `bevy_ecs_tilemap` | Isometric tilemap rendering, chunked GPU batching |
+| Crate | Version | Purpose |
+|:------|:--------|:--------|
+| `bevy` | 0.18 | Engine (with `dynamic_linking` for fast dev builds) |
+| `bevy_ecs_tilemap` | 0.18 | Isometric tilemap rendering, chunked GPU batching |
 
-### Verification
-- `cargo build` succeeds with no errors
-- `cargo run` opens a window with `#F5E6C8` clear color
+### Verification Results
+- ✅ `cargo build` — clean build, no errors
+- ✅ `cargo run` — window opens, titled "Logistica", Metal backend (Apple M1)
+- ✅ `ClearColor` renders as `#F5E6C8` parchment
 
 ---
 
-## Phase 1: Grid World & Tiles
+## Phase 1: Grid World & Tiles 🔲
 
 **Goal:** Render a 64×64 isometric tilemap with terrain types. Camera pans with WASD/arrow keys.
 
@@ -98,7 +104,7 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 2: Buildings & Placement
+## Phase 2: Buildings & Placement 🔲
 
 **Goal:** Player can place buildings on valid tiles. Buildings show construction → active transition.
 
@@ -119,7 +125,7 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 3: Production System
+## Phase 3: Production System 🔲
 
 **Goal:** Active buildings consume inputs and produce outputs. Stall detection works.
 
@@ -142,7 +148,7 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 4: Job System & Carriers
+## Phase 4: Job System & Carriers 🔲
 
 **Goal:** Carriers autonomously transport resources between buildings.
 
@@ -167,7 +173,7 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 5: Science, Population & Win Condition
+## Phase 5: Science, Population & Win Condition 🔲
 
 **Goal:** Full gameplay loop from settlement to Scholar Housing unlock.
 
@@ -190,7 +196,7 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 
 ---
 
-## Phase 6: Art, Audio & Polish
+## Phase 6: Art, Audio & Polish 🔲
 
 **Goal:** Replace all placeholders with the "Brass & Parchment" visual identity.
 
@@ -216,8 +222,8 @@ Blueprint wireframe:       #7EB8DA  (pale blue)
 ## Phase Dependencies
 
 ```
-Phase 0 ──► Phase 1 ──► Phase 2 ──┬──► Phase 3 ──┬──► Phase 5 ──► Phase 6
-                                   └──► Phase 4 ──┘
+Phase 0 ✅ ──► Phase 1 ──► Phase 2 ──┬──► Phase 3 ──┬──► Phase 5 ──► Phase 6
+                                     └──► Phase 4 ──┘
 ```
 
 Phases 3 and 4 can be developed in parallel since production and carrier systems have independent data flows. They converge in Phase 5, which requires both.
