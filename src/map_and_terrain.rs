@@ -1,9 +1,11 @@
 use bevy::prelude::*;
 use bevy_ecs_tilemap::prelude::*;
+use crate::terrain_textures::{generate_terrain_textures, index_from_terrain};
 use crate::types::{GridPos, MAP_WIDTH, MAP_HEIGHT, TerrainType};
 use crate::tile::{Tile, WalkabilityGrid};
 
 /// Seed-based terrain map. Index: y * width + x.
+#[derive(Resource)]
 pub struct TerrainMap {
     pub width: u32,
     pub height: u32,
@@ -243,11 +245,11 @@ fn near_water(map: &TerrainMap, cx: u32, cy: u32, radius: u32) -> bool {
 /// Spawns the tilemap entities using bevy_ecs_tilemap.
 pub fn spawn_tilemap(
     commands: &mut Commands,
-    asset_server: &Res<AssetServer>,
+    images: &mut ResMut<Assets<Image>>,
     walkability: &mut WalkabilityGrid,
     terrain_map: &TerrainMap,
 ) {
-    let texture_handle: Handle<Image> = asset_server.load("white_pixel.png");
+    let texture_handle: Handle<Image> = images.add(generate_terrain_textures());
 
     let map_size = TilemapSize {
         x: MAP_WIDTH,
@@ -264,14 +266,13 @@ pub fn spawn_tilemap(
             let pos = GridPos::new(x, y);
             let tile_pos = TilePos { x, y };
 
-            let color = terrain.color();
             let tile_entity = commands
                 .spawn((
                     TileBundle {
                         position: tile_pos,
                         tilemap_id,
-                        texture_index: TileTextureIndex(0),
-                        color: TileColor(color),
+                        texture_index: TileTextureIndex(index_from_terrain(terrain)),
+                        color: TileColor(Color::WHITE), // Base image already has color
                         ..Default::default()
                     },
                     Tile { pos, terrain },
