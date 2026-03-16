@@ -26,8 +26,10 @@ pub fn setup_placement_ghost(mut commands: Commands) {
 }
 
 /// Moves the ghost to the hovered tile and colors it green/red based on validity.
+/// Includes a pulsing alpha animation for visual feedback.
 pub fn update_placement_ghost(
     selection: Res<PlacementSelection>,
+    time: Res<Time>,
     windows: Query<&Window>,
     camera_q: Query<(&Camera, &GlobalTransform)>,
     tilemap_q: Query<
@@ -139,9 +141,20 @@ pub fn update_placement_ghost(
         }
     }
 
-    sprite.color = if valid {
-        Color::srgba(0.0, 0.9, 0.0, 0.45)
+    // Pulsing alpha animation (sine wave between 0.25 and 0.55)
+    let t = time.elapsed_secs();
+    let pulse = 0.40 + 0.15 * (t * 4.0).sin();
+
+    // Scale-up on valid tiles for tactile feedback
+    if valid {
+        ghost_transform.scale = Vec3::splat(1.05 + 0.03 * (t * 3.0).sin());
     } else {
-        Color::srgba(0.9, 0.0, 0.0, 0.45)
+        ghost_transform.scale = Vec3::ONE;
+    }
+
+    sprite.color = if valid {
+        Color::srgba(0.0, 0.9, 0.0, pulse)
+    } else {
+        Color::srgba(0.9, 0.0, 0.0, pulse * 0.8)
     };
 }

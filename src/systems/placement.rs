@@ -5,6 +5,7 @@ use crate::building::{Building, BuildingKind, BuildingState, ColonistHouse};
 use crate::desirability::DesirabilityMap;
 use crate::inventory::Inventory;
 use crate::map_and_terrain::TerrainMap;
+use crate::systems::toast::{ToastEvent, ToastKind};
 use crate::tile::WalkabilityGrid;
 use crate::types::GridPos;
 use crate::building::BuildingRegistry;
@@ -34,6 +35,7 @@ pub fn building_placement_system(
     registry: Res<BuildingRegistry>,
     selection: Res<PlacementSelection>,
     mut map_changed: MessageWriter<MapChangedEvent>,
+    mut toast_writer: MessageWriter<ToastEvent>,
 ) {
     let Some(kind) = selection.kind else { return };
 
@@ -75,7 +77,10 @@ pub fn building_placement_system(
 
     // 1. In bounds
     if gp.x >= crate::types::MAP_WIDTH || gp.y >= crate::types::MAP_HEIGHT {
-        info!("Placement rejected: out of bounds {:?}", gp);
+        toast_writer.write(ToastEvent {
+            text: format!("Out of bounds ({}, {})", gp.x, gp.y),
+            kind: ToastKind::Error,
+        });
         return;
     }
 
@@ -83,10 +88,10 @@ pub fn building_placement_system(
     if let Some(required) = registry.required_terrain(kind) {
         let actual = terrain_map.get(gp.x, gp.y);
         if actual != required {
-            info!(
-                "Placement rejected: {:?} requires {:?}, tile is {:?}",
-                kind, required, actual
-            );
+            toast_writer.write(ToastEvent {
+                text: format!("{:?} requires {:?} terrain, this tile is {:?}", kind, required, actual),
+                kind: ToastKind::Error,
+            });
             return;
         }
     }
@@ -94,14 +99,20 @@ pub fn building_placement_system(
     // 3. No overlap with existing building
     for b in existing_buildings.iter() {
         if b.pos == gp {
-            info!("Placement rejected: tile {:?} already occupied", gp);
+            toast_writer.write(ToastEvent {
+                text: format!("Tile ({}, {}) is already occupied", gp.x, gp.y),
+                kind: ToastKind::Error,
+            });
             return;
         }
     }
 
     // 4. Tile must currently be walkable (not Water/Wetland base terrain)
     if !walkability.is_walkable(gp) {
-        info!("Placement rejected: tile {:?} not walkable", gp);
+        toast_writer.write(ToastEvent {
+            text: "Cannot build on water or wetland".to_string(),
+            kind: ToastKind::Error,
+        });
         return;
     }
 
@@ -109,7 +120,10 @@ pub fn building_placement_system(
     if kind == BuildingKind::Woodcutter {
         let has_forest = check_forest_adjacency(&terrain_map, gp, 4);
         if !has_forest {
-            info!("Placement rejected: Woodcutter requires Forest within radius 4");
+            toast_writer.write(ToastEvent {
+                text: "Woodcutter needs Forest within 4 tiles".to_string(),
+                kind: ToastKind::Error,
+            });
             return;
         }
     }
@@ -145,7 +159,10 @@ pub fn building_placement_system(
 
     map_changed.write(MapChangedEvent);
 
-    info!("Placed {:?} at {:?}", kind, gp);
+    toast_writer.write(ToastEvent {
+        text: format!("Placed {:?} at ({}, {})", kind, gp.x, gp.y),
+        kind: ToastKind::Success,
+    });
 }
 
 /// Returns true if any tile within `radius` of `center` is Forest.

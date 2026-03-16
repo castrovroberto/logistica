@@ -14,13 +14,15 @@ use bevy_ecs_tilemap::prelude::*;
 use building::BuildingRegistry;
 use desirability::DesirabilityMap;
 use map_and_terrain::{generate_terrain, spawn_tilemap};
-use systems::building_renderer::{spawn_building_sprites, update_building_labels, update_building_sprites};
+use systems::building_renderer::{spawn_building_sprites, update_building_labels, update_building_sprites, spawn_progress_bars, update_progress_bars};
 use systems::construction::construction_system;
 use systems::placement::{
     building_placement_system, placement_selection_system, MapChangedEvent, PlacementSelection,
 };
 use systems::placement_preview::{setup_placement_ghost, update_placement_ghost};
 use systems::selection_hud::{setup_selection_hud, update_selection_hud};
+use systems::toast::{setup_toast_container, spawn_toast_system, update_toasts, ToastEvent};
+use systems::toolbar::{setup_toolbar, update_toolbar, toolbar_click_system};
 use tile::WalkabilityGrid;
 
 fn main() {
@@ -44,7 +46,8 @@ fn main() {
         .init_resource::<BuildingRegistry>()
         .init_resource::<PlacementSelection>()
         .add_message::<MapChangedEvent>()
-        .add_systems(Startup, (setup, setup_selection_hud, setup_placement_ghost))
+        .add_message::<ToastEvent>()
+        .add_systems(Startup, (setup, setup_selection_hud, setup_placement_ghost, setup_toolbar, setup_toast_container))
         .add_systems(
             Update,
             (
@@ -53,8 +56,14 @@ fn main() {
                 spawn_building_sprites,
                 update_building_sprites,
                 update_building_labels,
+                spawn_progress_bars,
+                update_progress_bars,
                 update_selection_hud,
                 update_placement_ghost,
+                update_toolbar,
+                toolbar_click_system,
+                spawn_toast_system,
+                update_toasts,
             ),
         )
         .add_systems(
